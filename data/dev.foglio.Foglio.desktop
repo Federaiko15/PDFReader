@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Foglio
+Comment=Leggi, annota e modifica documenti PDF
+Exec=foglio %F
+Icon=dev.foglio.Foglio
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=pdf;evidenzia;annota;modifica;
+StartupNotify=true
+StartupWMClass=dev.foglio.Foglio

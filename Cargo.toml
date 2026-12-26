@@ -1,0 +1,18 @@
+[package]
+name = "foglio"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+description = "Lettore ed editor PDF per GNOME/Wayland"
+
+[dependencies]
+adw = { package = "libadwaita", version = "0.9", features = ["v1_7"] }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_16"] }
+mupdf = { version = "0.8", default-features = false, features = ["base14-fonts", "system-fonts", "js"] }
+
+[build-dependencies]
+glib-build-tools = "0.22"
+
+[profile.release]
+lto = "thin"
+strip = true

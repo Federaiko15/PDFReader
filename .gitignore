@@ -1,0 +1,5 @@
+# File di compilazione
+/target
+
+# PDF usati per le prove: possono essere personali
+*.pdf

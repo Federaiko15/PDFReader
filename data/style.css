@@ -1,0 +1,24 @@
+.canvas { background: color-mix(in srgb, var(--window-fg-color) 6%, var(--window-bg-color)); }
+/* `color` evidenzia il link sotto il mouse. */
+pageview { color: var(--accent-bg-color); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 20px rgb(0 0 0 / .14); }
+.dock {
+  background: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+  border-radius: 999px;
+  padding: 6px;
+  box-shadow: 0 0 0 1px var(--border-color), 0 4px 18px rgb(0 0 0 / .22);
+}
+.dock button { border-radius: 999px; min-width: 38px; min-height: 38px; padding: 0; }
+.dock button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.dock button.swatch { min-width: 22px; min-height: 22px; margin: 8px 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2); }
+.dock button.swatch:checked { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.dock button.swatch-0, .dock button.swatch-0:checked { background: #ffd633; }
+.dock button.swatch-1, .dock button.swatch-1:checked { background: #6bdb73; }
+.dock button.swatch-2, .dock button.swatch-2:checked { background: #66b8ff; }
+.dock button.swatch-3, .dock button.swatch-3:checked { background: #ff6b73; }
+.thumb { background: white; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+toast { margin-bottom: 78px; }
+/* Sul testo e non sullo sfondo: alcuni temi danno alla riga scelta lo stesso colore della barra. */
+.navigation-sidebar > row:selected label { color: var(--accent-color); font-weight: 600; }
+.navigation-sidebar > row:hover { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+.navigation-sidebar > row:hover label { color: var(--accent-color); }

@@ -1,0 +1,47 @@
+mod page_view;
+mod pdf;
+mod window;
+
+use adw::prelude::*;
+use gtk::{gdk, gio, glib};
+
+fn main() -> glib::ExitCode {
+    gio::resources_register_include!("foglio.gresource").expect("risorse non valide");
+    let app = adw::Application::builder()
+        .application_id("dev.foglio.Foglio")
+        .resource_base_path("/dev/foglio/Foglio")
+        .flags(gio::ApplicationFlags::HANDLES_OPEN)
+        .build();
+    app.connect_startup(|app| {
+        gtk::IconTheme::for_display(&gdk::Display::default().expect("nessuno schermo"))
+            .add_resource_path("/dev/foglio/Foglio/icons");
+        for (action, keys) in [
+            ("win.open", &["<Ctrl>o"][..]),
+            ("win.save", &["<Ctrl>s"]),
+            ("win.save-as", &["<Ctrl><Shift>s"]),
+            ("win.undo", &["<Ctrl>z"]),
+            ("win.redo", &["<Ctrl><Shift>z", "<Ctrl>y"]),
+            ("win.find", &["<Ctrl>f"]),
+            ("win.copy", &["<Ctrl>c"]),
+            ("win.zoom-in", &["<Ctrl>plus", "<Ctrl>equal", "<Ctrl>KP_Add"]),
+            ("win.zoom-out", &["<Ctrl>minus", "<Ctrl>KP_Subtract"]),
+            ("win.zoom-fit", &["<Ctrl>0"]),
+            ("win.sidebar", &["F9"]),
+            ("win.back", &["<Alt>Left"]),
+            ("window.close", &["<Ctrl>w"]),
+        ] {
+            app.set_accels_for_action(action, keys);
+        }
+    });
+    app.connect_activate(|app| window::Window::new(app).present());
+    app.connect_open(|app, files, _| {
+        for file in files {
+            let win = window::Window::new(app);
+            win.present();
+            if let Some(path) = file.path() {
+                win.open(path);
+            }
+        }
+    });
+    app.run()
+}
