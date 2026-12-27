@@ -83,6 +83,18 @@ fn fling_speed(v: f64, last: f64) -> f64 {
     if ratio < 0.33 { v } else { v + last * ((ratio - 0.33) / 0.67).min(6.0) }
 }
 
+/// Voce dell'indice che si sta leggendo: la prima che inizia nel terzo superiore della vista,
+/// altrimenti l'ultima già passata. Tra voci nello stesso punto vale la più interna.
+fn section_in_view(tops: impl Iterator<Item = (u32, f64)>, view: f64, height: f64) -> Option<u32> {
+    let mut found: Option<(u32, f64)> = None;
+    for (i, top) in tops.filter(|t| t.1 <= view + height / 3.0) {
+        if found.is_none_or(|(_, t)| t < view || t == top) {
+            found = Some((i, top));
+        }
+    }
+    found.map(|f| f.0)
+}
+
 pub struct Window {
     win: adw::ApplicationWindow,
     title: adw::WindowTitle,
@@ -995,16 +1007,13 @@ impl Window {
 
     /// Evidenzia nell'indice la voce che si sta leggendo, tra quelle visibili.
     fn update_outline(&self) {
-        let (page, y) = self.position(0.0);
-        let mut found = None;
-        for i in 0..self.outline.n_items() {
-            let Some(row) = self.outline.row(i) else { break };
-            if let Some(Some(Target::Page(p, top))) = with_section(&row, |s| s.target.clone())
-                && (p, top) <= (page, y + 40.0)
-            {
-                found = Some(i);
-            }
-        }
+        let (adj, spans) = (self.scroller.vadjustment(), self.spans());
+        let tops = (0..self.outline.n_items()).filter_map(|i| {
+            let row = self.outline.row(i)?;
+            let Target::Page(p, y) = with_section(&row, |s| s.target.clone())?? else { return None };
+            Some((i, spans.get(p)?.0 + (y * self.scale.get()) as f64))
+        });
+        let found = section_in_view(tops, adj.value(), adj.page_size());
         let i = found.unwrap_or(gtk::INVALID_LIST_POSITION);
         if i != self.outline_sel.selected() {
             self.outline_sel.set_selected(i);
@@ -1688,5 +1697,16 @@ mod tests {
         assert_eq!(super::fling_speed(-100.0, 80.0), -100.0);
         assert_eq!(super::fling_speed(10.0, 100.0), 10.0);
         assert!((super::fling_speed(-100.0, -100.0) + 200.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn section_follows_the_page() {
+        let at = |view| super::section_in_view([(0, 10.0), (1, 1100.0), (2, 1100.0), (3, 1250.0)].into_iter(), view, 900.0);
+        assert_eq!(at(0.0), Some(0));
+        assert_eq!(at(700.0), Some(0)); // il titolo dopo è ancora in basso
+        assert_eq!(at(988.0), Some(2)); // inizio pagina, con il titolo poco sotto
+        assert_eq!(at(1238.0), Some(3)); // subito dopo un clic sulla voce
+        assert_eq!(at(5000.0), Some(3));
+        assert_eq!(super::section_in_view([(0, 800.0)].into_iter(), 0.0, 900.0), None);
     }
 }
