@@ -171,7 +171,7 @@ fn texture((w, h, stride, data): (i32, i32, usize, Vec<u8>)) -> gdk::Texture {
 
 impl Window {
     pub fn new(app: &adw::Application) -> Rc<Self> {
-        let title = adw::WindowTitle::new("Foglio", "");
+        let title = adw::WindowTitle::new("PDF Reader", "");
         let column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(GAP)
@@ -285,7 +285,7 @@ impl Window {
         menu.append(Some("Salva con nome…"), Some("win.save-as"));
         menu.append(Some("Torna al punto precedente"), Some("win.back"));
         menu.append(Some("Adatta alla larghezza"), Some("win.zoom-fit"));
-        menu.append(Some("Informazioni su Foglio"), Some("win.about"));
+        menu.append(Some("Informazioni su PDF Reader"), Some("win.about"));
         header.pack_end(
             &gtk::MenuButton::builder().icon_name("open-menu-symbolic").tooltip_text("Menu").menu_model(&menu).build(),
         );
@@ -303,7 +303,7 @@ impl Window {
             .css_classes(["pill", "suggested-action"])
             .build();
         let empty = adw::StatusPage::builder()
-            .icon_name("dev.foglio.Foglio")
+            .icon_name("io.github.federaiko15.PDFReader")
             .title("Nessun documento")
             .description("Apri un PDF oppure trascinalo qui")
             .child(&open)
@@ -328,7 +328,7 @@ impl Window {
             .build();
         let win = adw::ApplicationWindow::builder()
             .application(app)
-            .title("Foglio")
+            .title("PDF Reader")
             .default_width(1100)
             .default_height(860)
             .width_request(360)
@@ -402,7 +402,7 @@ impl Window {
         let mut group: Option<gtk::ToggleButton> = None;
         for (tool, icon, tip) in TOOLS {
             let b = gtk::ToggleButton::builder()
-                .icon_name(format!("foglio-{icon}-symbolic"))
+                .icon_name(format!("pdfreader-{icon}-symbolic"))
                 .tooltip_text(tip)
                 .css_classes(["flat"])
                 .active(tool == Tool::Select)
@@ -511,8 +511,8 @@ impl Window {
         self.action("page-down", |t| t.move_page(1));
         self.action("about", |t| {
             adw::AboutDialog::builder()
-                .application_name("Foglio")
-                .application_icon("dev.foglio.Foglio")
+                .application_name("PDF Reader")
+                .application_icon("io.github.federaiko15.PDFReader")
                 .version(env!("CARGO_PKG_VERSION"))
                 .comments("Leggi, annota e modifica documenti PDF. Usa il motore MuPDF.")
                 .license_type(gtk::License::Agpl30)

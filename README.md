@@ -1,9 +1,9 @@
-# Foglio
+# PDF Reader
 
 **Un lettore ed editor PDF per Linux, leggero e nativo.**
 Apri i tuoi documenti, evidenziali, annotali e correggi il testo, senza abbonamenti e senza caricare niente online.
 
-![Foglio con l'indice aperto e un testo evidenziato](data/screenshot.png)
+![PDF Reader con l'indice aperto e un testo evidenziato](data/screenshot.png)
 
 Scritto in Rust con GTK4 e libadwaita; il motore PDF è [MuPDF](https://mupdf.com).
 
@@ -20,7 +20,7 @@ Scritto in Rust con GTK4 e libadwaita; il motore PDF è [MuPDF](https://mupdf.co
 
 ## Installazione
 
-Per ora Foglio si compila dai sorgenti. È stato provato solo su **CachyOS** (basata su Arch) con Wayland.
+Per ora PDF Reader si compila dai sorgenti. È stato provato solo su **CachyOS** (basata su Arch) con Wayland.
 
 ### 1. Installa ciò che serve
 
@@ -45,7 +45,7 @@ cd PDFReader
 ./install.sh
 ```
 
-La prima compilazione può richiedere qualche minuto. Lo script installa tutto in `~/.local`, senza `sudo`, e Foglio compare nel menu delle applicazioni.
+La prima compilazione può richiedere qualche minuto. Lo script installa tutto in `~/.local`, senza `sudo`, e PDF Reader compare nel menu delle applicazioni.
 
 Per aggiornare:
 
@@ -56,9 +56,9 @@ git pull && ./install.sh
 ### Disinstallare
 
 ```bash
-rm ~/.local/bin/foglio \
-   ~/.local/share/applications/dev.foglio.Foglio.desktop \
-   ~/.local/share/icons/hicolor/scalable/apps/dev.foglio.Foglio.svg
+rm ~/.local/bin/pdfreader \
+   ~/.local/share/applications/io.github.federaiko15.PDFReader.desktop \
+   ~/.local/share/icons/hicolor/scalable/apps/io.github.federaiko15.PDFReader.svg
 ```
 
 ## Come si usa
@@ -66,7 +66,7 @@ rm ~/.local/bin/foglio \
 Apri un PDF dal menu delle applicazioni, trascinandolo nella finestra o dal terminale:
 
 ```bash
-~/.local/bin/foglio documento.pdf
+~/.local/bin/pdfreader documento.pdf
 ```
 
 ### Annotare e modificare
@@ -118,11 +118,11 @@ Le modifiche finiscono nel file solo quando salvi.
 
 ## Sviluppato con l'IA
 
-**Il codice di Foglio è stato scritto interamente dall'intelligenza artificiale**, usando Claude (Anthropic) tramite Claude Code.
+**Il codice di PDF Reader è stato scritto interamente dall'intelligenza artificiale**, usando Claude (Anthropic) tramite Claude Code.
 
 La scelta dello stack e delle funzionalità è invece frutto della collaborazione tra me e l'IA: io ho dato le richieste, deciso la direzione e provato l'app nell'uso reale; l'IA ha proposto le alternative, scritto il codice e i test.
 
-Lo dichiaro per trasparenza: chi usa Foglio o vuole contribuire deve sapere com'è nato.
+Lo dichiaro per trasparenza: chi usa PDF Reader o vuole contribuire deve sapere com'è nato.
 
 ## Per chi sviluppa
 
@@ -139,4 +139,4 @@ cargo test
 
 ## Licenza
 
-[AGPL-3.0 o successiva](LICENSE), richiesta da MuPDF: puoi usare, modificare e ridistribuire Foglio, purché il codice resti aperto con la stessa licenza.
+[AGPL-3.0 o successiva](LICENSE), richiesta da MuPDF: puoi usare, modificare e ridistribuire PDF Reader, purché il codice resti aperto con la stessa licenza.

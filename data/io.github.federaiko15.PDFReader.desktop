@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Foglio
+Name=PDF Reader
 Comment=Leggi, annota e modifica documenti PDF
-Exec=foglio %F
-Icon=dev.foglio.Foglio
+Exec=pdfreader %F
+Icon=io.github.federaiko15.PDFReader
 Categories=Office;Viewer;
 MimeType=application/pdf;
 Keywords=pdf;evidenzia;annota;modifica;
 StartupNotify=true
-StartupWMClass=dev.foglio.Foglio
+StartupWMClass=io.github.federaiko15.PDFReader

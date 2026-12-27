@@ -250,16 +250,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ce81f49ae8a0482e4c55ea62ebbd7e5a686af544c00b9d090bba3ff9be97b3d"
 
 [[package]]
-name = "foglio"
-version = "0.1.0"
-dependencies = [
- "glib-build-tools",
- "gtk4",
- "libadwaita",
- "mupdf",
-]
-
-[[package]]
 name = "font-kit"
 version = "0.14.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -849,6 +839,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "866282e66a5609f51217181eecb81cf4f2bf78c79d41b662f9cf711e0fcb60ff"
 dependencies = [
  "rustc_version",
+]
+
+[[package]]
+name = "pdfreader"
+version = "0.1.0"
+dependencies = [
+ "glib-build-tools",
+ "gtk4",
+ "libadwaita",
+ "mupdf",
 ]
 
 [[package]]

@@ -6,15 +6,15 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 fn main() -> glib::ExitCode {
-    gio::resources_register_include!("foglio.gresource").expect("risorse non valide");
+    gio::resources_register_include!("pdfreader.gresource").expect("risorse non valide");
     let app = adw::Application::builder()
-        .application_id("dev.foglio.Foglio")
-        .resource_base_path("/dev/foglio/Foglio")
+        .application_id("io.github.federaiko15.PDFReader")
+        .resource_base_path("/io/github/federaiko15/PDFReader")
         .flags(gio::ApplicationFlags::HANDLES_OPEN)
         .build();
     app.connect_startup(|app| {
         gtk::IconTheme::for_display(&gdk::Display::default().expect("nessuno schermo"))
-            .add_resource_path("/dev/foglio/Foglio/icons");
+            .add_resource_path("/io/github/federaiko15/PDFReader/icons");
         for (action, keys) in [
             ("win.open", &["<Ctrl>o"][..]),
             ("win.save", &["<Ctrl>s"]),

@@ -683,10 +683,10 @@ fn write_glyphs(pdf: &mut PdfDocument, page: &mut PdfPage, fonts: &Fonts, glyphs
     let mut names = vec![];
     for (_, font) in &fonts.0 {
         let mut n = 0;
-        while dict.get_dict(format!("Foglio{n}").as_str()).map_err(err)?.is_some() {
+        while dict.get_dict(format!("PDFReader{n}").as_str()).map_err(err)?.is_some() {
             n += 1;
         }
-        let name = format!("Foglio{n}");
+        let name = format!("PDFReader{n}");
         dict.dict_put(name.as_str(), pdf.add_font(font).map_err(err)?).map_err(err)?;
         names.push(name);
     }
@@ -748,7 +748,7 @@ mod tests {
     use super::*;
 
     fn sample(name: &str) -> (Doc, PathBuf) {
-        let path = std::env::temp_dir().join(format!("foglio-{}-{name}.pdf", std::process::id()));
+        let path = std::env::temp_dir().join(format!("pdfreader-{}-{name}.pdf", std::process::id()));
         let mut pdf = PdfDocument::new();
         for _ in 0..2 {
             let mut page = pdf.new_page(mupdf::Size::A4).unwrap();
@@ -880,11 +880,11 @@ mod tests {
         std::fs::remove_file(path).unwrap();
     }
 
-    /// Prova manuale: FOGLIO_PDF=copia.pdf FOGLIO_OUT=nuovo.pdf cargo test real_file -- --ignored --nocapture
+    /// Prova manuale: PDFREADER_PDF=copia.pdf PDFREADER_OUT=nuovo.pdf cargo test real_file -- --ignored --nocapture
     #[test]
     #[ignore]
     fn real_file() {
-        let mut d = open(Path::new(&std::env::var("FOGLIO_PDF").unwrap()));
+        let mut d = open(Path::new(&std::env::var("PDFREADER_PDF").unwrap()));
         let before = text(&d, 0);
         let find = |d: &Doc, s: &str| {
             let chars = d.chars(0).unwrap();
@@ -908,16 +908,16 @@ mod tests {
         }
         assert!(after.contains("steps on tape") && after.contains("with a fairly short"));
         let start = std::time::Instant::now();
-        d.save(Path::new(&std::env::var("FOGLIO_OUT").unwrap())).unwrap();
+        d.save(Path::new(&std::env::var("PDFREADER_OUT").unwrap())).unwrap();
         println!("salvataggio in {:?}", start.elapsed());
     }
 
-    /// Tempi per pagina: FOGLIO_PDF=libro.pdf cargo test --release bench -- --ignored --nocapture
+    /// Tempi per pagina: PDFREADER_PDF=libro.pdf cargo test --release bench -- --ignored --nocapture
     #[test]
     #[ignore]
     fn bench() {
         use std::time::Instant;
-        let path = std::env::var("FOGLIO_PDF").unwrap();
+        let path = std::env::var("PDFREADER_PDF").unwrap();
         let t = Instant::now();
         let d = open(Path::new(&path));
         let n = d.page_count();

@@ -25,7 +25,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for PageView {
-        const NAME: &'static str = "FoglioPageView";
+        const NAME: &'static str = "PdfPageView";
         type Type = super::PageView;
         type ParentType = gtk::Widget;
 

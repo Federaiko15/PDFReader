@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><gresources><gresource prefix="/io/github/federaiko15/PDFReader">
+<file>style.css</file><file alias="icons/scalable/apps/io.github.federaiko15.PDFReader.svg">io.github.federaiko15.PDFReader.svg</file>
+<file alias="icons/scalable/actions/pdfreader-edit-symbolic.svg">icons/pdfreader-edit-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-highlight-symbolic.svg">icons/pdfreader-highlight-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-note-symbolic.svg">icons/pdfreader-note-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-select-symbolic.svg">icons/pdfreader-select-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-strike-symbolic.svg">icons/pdfreader-strike-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-text-symbolic.svg">icons/pdfreader-text-symbolic.svg</file>
+<file alias="icons/scalable/actions/pdfreader-underline-symbolic.svg">icons/pdfreader-underline-symbolic.svg</file>
+</gresource></gresources>
