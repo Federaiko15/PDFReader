@@ -5,7 +5,8 @@ use gtk::{gdk, gio, glib};
 use mupdf::{DisplayList, Quad, Rect};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -81,6 +82,28 @@ const TOUCH_FACTOR: f64 = 2.5;
 fn fling_speed(v: f64, last: f64) -> f64 {
     let ratio = if last == 0.0 { 0.0 } else { v / last };
     if ratio < 0.33 { v } else { v + last * ((ratio - 0.33) / 0.67).min(6.0) }
+}
+
+/// Contiene il percorso dell'ultimo PDF aperto, da riaprire al prossimo avvio.
+fn last_file_store() -> PathBuf {
+    glib::user_data_dir().join("pdfreader/last-file")
+}
+
+pub fn last_file() -> Option<PathBuf> {
+    let path = std::fs::read(last_file_store()).ok()?;
+    Some(std::ffi::OsString::from_vec(path).into())
+}
+
+fn remember_file(path: &Path) {
+    let store = last_file_store();
+    // Un percorso relativo non varrebbe più partendo da un'altra cartella.
+    let saved = std::path::absolute(path).and_then(|path| {
+        std::fs::create_dir_all(store.parent().unwrap_or(&store))?;
+        std::fs::write(&store, path.as_os_str().as_bytes())
+    });
+    if let Err(e) = saved {
+        eprintln!("Ultimo file non ricordato: {e}");
+    }
 }
 
 /// Voce dell'indice che si sta leggendo: la prima che inizia nel terzo superiore della vista,
@@ -853,6 +876,7 @@ impl Window {
             }
         };
         self.doc.replace(Some(doc));
+        remember_file(&path);
         self.stack.set_visible_child_name("doc");
         self.search_bar.set_search_mode(false);
         self.current.set(0);
@@ -920,7 +944,10 @@ impl Window {
         }
         let result = self.doc.borrow_mut().as_mut().map(|d| d.save(&path));
         match result {
-            Some(Ok(())) => self.toast("Documento salvato"),
+            Some(Ok(())) => {
+                remember_file(&path);
+                self.toast("Documento salvato");
+            }
             Some(Err(e)) => self.toast(&format!("Salvataggio non riuscito: {e}")),
             None => {}
         }

@@ -33,7 +33,15 @@ fn main() -> glib::ExitCode {
             app.set_accels_for_action(action, keys);
         }
     });
-    app.connect_activate(|app| window::Window::new(app).present());
+    app.connect_activate(|app| {
+        // Se l'app è già aperta si vuole una finestra vuota, non un'altra copia dello stesso file.
+        let last = app.windows().is_empty().then(window::last_file).flatten();
+        let win = window::Window::new(app);
+        win.present();
+        if let Some(path) = last {
+            win.open(path);
+        }
+    });
     app.connect_open(|app, files, _| {
         for file in files {
             let win = window::Window::new(app);

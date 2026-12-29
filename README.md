@@ -13,6 +13,7 @@ Scritto in Rust con GTK4 e libadwaita; il motore PDF è [MuPDF](https://mupdf.co
 
 - **Leggere**: scorrimento fluido anche su libri di oltre mille pagine, zoom, ricerca nel testo, PDF protetti da password
 - **Orientarsi**: indice del libro, miniature delle pagine, link cliccabili e ritorno al punto precedente
+- **Riprendere**: all'avvio riapre l'ultimo PDF aperto
 - **Annotare**: evidenziare, sottolineare, barrare e aggiungere note, in quattro colori
 - **Modificare**: correggere una riga esistente e aggiungere testo nuovo
 - **Gestire le pagine**: spostarle, ruotarle, eliminarle
@@ -56,9 +57,10 @@ git pull && ./install.sh
 ### Disinstallare
 
 ```bash
-rm ~/.local/bin/pdfreader \
+rm -r ~/.local/bin/pdfreader \
    ~/.local/share/applications/io.github.federaiko15.PDFReader.desktop \
-   ~/.local/share/icons/hicolor/scalable/apps/io.github.federaiko15.PDFReader.svg
+   ~/.local/share/icons/hicolor/scalable/apps/io.github.federaiko15.PDFReader.svg \
+   ~/.local/share/pdfreader
 ```
 
 ## Come si usa
