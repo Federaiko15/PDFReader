@@ -106,6 +106,21 @@ fn remember_file(path: &Path) {
     }
 }
 
+/// Attributo di GIO, tenuto fuori dal PDF, con la pagina e l'altezza a cui si era arrivati.
+const POSITION: &str = "metadata::pdfreader-position";
+
+fn saved_position(path: &Path) -> Option<(usize, f32)> {
+    let info = gio::File::for_path(path)
+        .query_info(POSITION, gio::FileQueryInfoFlags::NONE, gio::Cancellable::NONE)
+        .ok()?;
+    parse_position(&info.attribute_string(POSITION)?)
+}
+
+fn parse_position(text: &str) -> Option<(usize, f32)> {
+    let (page, y) = text.split_once(' ')?;
+    Some((page.parse().ok()?, y.parse().ok().filter(|y: &f32| y.is_finite())?))
+}
+
 /// Voce dell'indice che si sta leggendo: la prima che inizia nel terzo superiore della vista,
 /// altrimenti l'ultima già passata. Tra voci nello stesso punto vale la più interna.
 fn section_in_view(tops: impl Iterator<Item = (u32, f64)>, view: f64, height: f64) -> Option<u32> {
@@ -160,6 +175,9 @@ pub struct Window {
     /// Segue la larghezza della finestra finché non si sceglie uno zoom a mano.
     fit: Cell<bool>,
     current: Cell<usize>,
+    /// Punto da cui riprendere, in attesa che la finestra abbia una larghezza.
+    resume: Cell<Option<(usize, f32)>>,
+    position_queued: Cell<bool>,
     render_queued: Cell<bool>,
     force_close: Cell<bool>,
 }
@@ -414,6 +432,8 @@ impl Window {
             scale: Cell::new(1.4),
             fit: Cell::new(true),
             current: Cell::new(0),
+            resume: Cell::new(None),
+            position_queued: Cell::new(false),
             render_queued: Cell::new(false),
             force_close: Cell::new(false),
         });
@@ -820,6 +840,7 @@ impl Window {
         self.win.connect_close_request(move |_| {
             let dirty = this.doc.borrow().as_ref().is_some_and(|d| d.is_dirty());
             if this.force_close.get() || !dirty {
+                this.save_position();
                 // Libera la memoria anche se restano aperte altre finestre.
                 this.doc.take();
                 this.lists.take();
@@ -875,8 +896,10 @@ impl Window {
                 },
             }
         };
+        self.save_position();
         self.doc.replace(Some(doc));
         remember_file(&path);
+        self.resume.set(saved_position(&path));
         self.stack.set_visible_child_name("doc");
         self.search_bar.set_search_mode(false);
         self.current.set(0);
@@ -1143,13 +1166,14 @@ impl Window {
         pages.iter().map(span).collect()
     }
 
-    fn update_current(&self) {
+    fn update_current(self: &Rc<Self>) {
         let adj = self.scroller.vadjustment();
         let middle = adj.value() + adj.page_size() / 2.0;
         let spans = self.spans();
         let i = spans.iter().position(|s| middle < s.1 + GAP as f64).unwrap_or(spans.len().saturating_sub(1));
         if i != self.current.replace(i) {
             self.refresh();
+            self.queue_position();
             if self.split.shows_sidebar() {
                 self.thumb_view.scroll_to(i as u32, gtk::ListScrollFlags::NONE, None);
             }
@@ -1163,6 +1187,38 @@ impl Window {
         let spans = self.spans();
         let i = spans.iter().position(|s| y < s.1).unwrap_or(spans.len().saturating_sub(1));
         (i, spans.get(i).map_or(0.0, |s| (y - s.0) as f32 / self.scale.get()))
+    }
+
+    fn save_position(&self) {
+        // Finché non si è ripreso, la vista è ancora all'inizio e cancellerebbe il segno.
+        let Some(path) = self.doc.borrow().as_ref().map(|d| d.path.clone()).filter(|_| self.resume.get().is_none())
+        else {
+            return;
+        };
+        let (page, y) = self.position(0.0);
+        let saved = gio::File::for_path(path).set_attribute_string(
+            POSITION,
+            &format!("{page} {y}"),
+            gio::FileQueryInfoFlags::NONE,
+            gio::Cancellable::NONE,
+        );
+        if let Err(e) = saved {
+            eprintln!("Posizione non ricordata: {e}");
+        }
+    }
+
+    /// Salva anche durante la lettura: spegnendo il computer la finestra non viene chiusa.
+    fn queue_position(self: &Rc<Self>) {
+        if self.position_queued.replace(true) {
+            return;
+        }
+        let this = Rc::downgrade(self);
+        glib::timeout_add_local_once(Duration::from_secs(1), move || {
+            if let Some(this) = this.upgrade() {
+                this.position_queued.set(false);
+                this.save_position();
+            }
+        });
     }
 
     /// Porta il punto dato a `margin` pixel dal bordo superiore.
@@ -1296,6 +1352,9 @@ impl Window {
         let room = (self.scroller.width() - 2 * MARGIN - 12) as f32;
         self.zoom((room / widest).min(1.7));
         self.fit.set(true);
+        if let Some((page, y)) = self.resume.take() {
+            self.scroll_to(page, y, 0.0);
+        }
     }
 
     fn zoom(self: &Rc<Self>, scale: f32) {
@@ -1724,6 +1783,14 @@ mod tests {
         assert_eq!(super::fling_speed(-100.0, 80.0), -100.0);
         assert_eq!(super::fling_speed(10.0, 100.0), 10.0);
         assert!((super::fling_speed(-100.0, -100.0) + 200.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn position_survives_only_if_valid() {
+        assert_eq!(super::parse_position("12 -34.5"), Some((12, -34.5)));
+        for bad in ["", "12", "-1 0", "12 NaN", "a b"] {
+            assert_eq!(super::parse_position(bad), None);
+        }
     }
 
     #[test]
